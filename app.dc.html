@@ -14,6 +14,21 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
 <script>(function(){var s=window.navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);if(!s)return;function f(){var h=Math.max(screen.height,screen.width)==window.innerHeight+0?window.innerHeight:(innerWidth<innerHeight?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width));document.documentElement.style.setProperty("--mh-vh",h+"px");}f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,300)});})();</script>
+<script>(function(){
+/* App-Modus: Farbe oben (Statusleiste) und unten an den sichtbaren Screen angleichen */
+var mq=window.matchMedia?matchMedia("(max-width: 600px)"):null;
+function opaque(c){if(!c||c==="transparent")return null;var m=c.match(/rgba?\(([^)]+)\)/);if(!m)return c;var p=m[1].split(",");if(p.length>3&&parseFloat(p[3])<0.95)return null;return "rgb("+p[0]+","+p[1]+","+p[2]+")";}
+function colorOf(el){var cs=getComputedStyle(el);var c=opaque(cs.backgroundColor);if(c)return c;var bi=cs.backgroundImage||"";if(bi.indexOf("gradient")>-1){var all=bi.match(/rgba?\([^)]*\)/g)||[];for(var i=0;i<all.length;i++){var o=opaque(all[i]);if(o)return o;}}if(el.tagName==="IMG"||el.tagName==="IMAGE-SLOT"||/url\(/.test(bi))return "rgb(20,20,20)";return null;}
+function at(x,y){var els=document.elementsFromPoint(x,y);for(var i=0;i<els.length;i++){var c=colorOf(els[i]);if(c)return c;}return null;}
+var meta,lastT,lastB;
+function tick(){if(mq&&!mq.matches)return;var a=document.querySelector('[data-mh="app"]');if(!a)return;var r=a.getBoundingClientRect();var x=r.left+r.width/2;
+var top=null,ob=a.querySelector('[data-screen-label^="Onboarding"]');
+if(ob){top=colorOf(ob);}else{var sb=a.querySelector('[data-mh="statusbar"]');if(sb)top=opaque(getComputedStyle(sb).backgroundColor);}
+if(!top)top=at(x,r.top+1);var bot=at(x,r.bottom-2)||top;
+if(top&&top!==lastT){meta=meta||document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",top);document.documentElement.style.backgroundColor=top;lastT=top;}
+if(bot&&bot!==lastB){document.body.style.backgroundColor=bot;lastB=bot;}}
+setInterval(tick,300);addEventListener("load",tick);
+})();</script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -29,7 +44,6 @@ a{color:#0B0B0B}a:hover{color:#62665F}
 *{box-sizing:border-box}
 button{font-family:inherit;color:#0B0B0B;-webkit-tap-highlight-color:transparent}
 a{-webkit-tap-highlight-color:transparent}
-.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
 .input[data-tw]::placeholder{font-size:15px;font-weight:500;color:rgba(98,102,95,0.55);}
 mh-scroll::-webkit-scrollbar{display:none}
 @media (max-width: 600px){input,textarea,select{font-size:16px!important}}
@@ -45,11 +59,17 @@ mh-scroll::-webkit-scrollbar{display:none}
 @keyframes mh-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes mh-wave{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 @keyframes mh-pulse{0%{box-shadow:0 0 0 0 rgba(255,247,101,.7)}100%{box-shadow:0 0 0 12px rgba(255,247,101,0)}}
+@keyframes mh-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes mh-pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes mh-ring{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
 @keyframes mh-orb{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.12)}66%{transform:translate(-25px,25px) scale(0.92)}}
 @keyframes mh-breathe{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.05);opacity:.9}}
 @keyframes mh-blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+@media (prefers-reduced-motion: reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
+::highlight(mh-term){text-decoration:underline dotted 1.5px;text-decoration-color:#0B0B0B;text-underline-offset:3px}
+::highlight(mh-term-d){text-decoration:underline dotted 1.5px;text-decoration-color:rgba(255,255,255,0.75);text-underline-offset:3px}
+::highlight(mh-term-on){background-color:#FFF765;color:#0B0B0B}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
 @media (max-width: 600px){
 html{--mh-top:env(safe-area-inset-top,0px);--mh-hdr:max(12px,calc(env(safe-area-inset-top,0px) + 4px))}
 html,body{height:100%;overscroll-behavior:none}
@@ -60,10 +80,6 @@ html,body{height:100%;overscroll-behavior:none}
 [data-mh="statusbar"]>*{display:none!important}
 [data-mh="scroll"]{-webkit-overflow-scrolling:touch}
 }
-@media (prefers-reduced-motion: reduce){*{animation-duration:1ms!important;transition-duration:1ms!important}}
-::highlight(mh-term){text-decoration:underline dotted 1.5px;text-decoration-color:#0B0B0B;text-underline-offset:3px}
-::highlight(mh-term-d){text-decoration:underline dotted 1.5px;text-decoration-color:rgba(255,255,255,0.75);text-underline-offset:3px}
-::highlight(mh-term-on){background-color:#FFF765;color:#0B0B0B}
 </style>
 </helmet>
 <div data-mh="stage" style="min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:22px 12px;">
@@ -1953,11 +1969,250 @@ html,body{height:100%;overscroll-behavior:none}
     </div>
   </sc-if>
 
+
+  <sc-if value="{{ obStory }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Onboarding Story" onPointerDown="{{ obPD }}" onPointerUp="{{ obPU }}" style="position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;color:#fff;user-select:none;touch-action:pan-y;background:radial-gradient(90% 45% at 100% 28%, rgba(255,247,101,0.16) 0%, rgba(255,247,101,0) 70%), url(assets/hex-pattern.svg) top center / 700px 1100px no-repeat, linear-gradient(180deg,#2B2B2B 0%,#1F1F1F 100%);">
+    <div data-mh="statusbar" style="height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;color:#fff;"><span style="font-size:14px;font-weight:700;">9:41</span><div style="display:flex;gap:6px;align-items:center;"><span class="material-symbols-outlined" style="font-size:18px;">signal_cellular_alt</span><span class="material-symbols-outlined" style="font-size:18px;">wifi</span><span class="material-symbols-outlined" style="font-size:20px;">battery_full</span></div></div>
+    <div style="padding:4px 16px 0;display:flex;gap:4px;">
+      <sc-for list="{{ obBars }}" as="b" hint-placeholder-count="4"><div style="flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,0.25);overflow:hidden;"><div style="height:100%;width:{{ b.fill }};background:#FFF765;transition:width .45s cubic-bezier(0.2,0,0,1);"></div></div></sc-for>
+    </div>
+    <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;">
+      <span style="font-weight:800;font-style:italic;font-size:21px;letter-spacing:-0.6px;">monhey!</span>
+      <button onClick="{{ obSkip }}" style="border:0;background:rgba(255,255,255,0.14);color:#fff;height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;">Überspringen</button>
+    </div>
+    <div onClick="{{ obTap }}" style="flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 24px 44px;cursor:pointer;">
+
+      <sc-if value="{{ ob0 }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0s both;">
+          <div style="width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(255,247,101,0.32) 0%,rgba(255,247,101,0) 68%);display:flex;align-items:center;justify-content:center;">
+            <img src="assets/bee-v4/bee-wow-color.svg" alt="" style="width:180px;height:180px;display:block;animation:mh-beebob 2.4s ease-in-out infinite;">
+          </div>
+        </div>
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.1s both;"><div style="font-size:13px;font-weight:800;color:#FFF765;letter-spacing:0.2px;">Willkommen bei Monhey</div></div>
+        <h1 style="margin:10px 0 0;font-size:40px;line-height:1.06;font-weight:800;letter-spacing:-1.2px;text-wrap:balance;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.18s both;">Trading, endlich <span style="color:#FFF765;text-decoration:underline;text-decoration-color:#FFF765;text-decoration-thickness:3px;text-underline-offset:6px;">verständlich.</span></h1>
+        <p style="margin:14px 0 26px;font-size:16px;line-height:1.5;color:rgba(255,255,255,0.78);text-wrap:pretty;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.26s both;">Monhey erklärt dir die Börse in einfachen Worten, gibt dir konkrete Tipps und sagt dir, was du als Nächstes tun kannst.</p>
+        <button onClick="{{ obNext }}" style="margin-top:auto;flex:none;height:56px;border:0;border-radius:999px;background:#FFF765;color:#0B0B0B;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">Zeig mir, wie’s geht<span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span></button>
+        <div style="margin-top:12px;text-align:center;font-size:12.5px;color:rgba(255,255,255,0.6);">Tippen oder wischen · dauert 90 Sekunden</div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ ob1 }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0s both;"><div style="font-size:13px;font-weight:800;color:#FFF765;letter-spacing:0.2px;">Honeys</div><h2 style="margin:10px 0 0;font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-0.6px;text-wrap:balance;">Ein Honey ist ein konkreter <span style="color:#FFF765;text-decoration:underline;text-decoration-color:#FFF765;text-decoration-thickness:3px;text-underline-offset:6px;">Tipp.</span></h2><p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:rgba(255,255,255,0.78);text-wrap:pretty;">Von unserer Redaktion und erfahrenen Coaches. Jeder Honey hat einen Anlass, ein passendes Produkt und eine klare Einordnung.</p></div>
+        <div style="margin-top:20px;position:relative;height:196px;flex:none;border-radius:24px;overflow:hidden;background:#262626 url(assets/hero-amazon-server.png) center / cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.12s both;">
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,11,0) 25%,rgba(11,11,11,0.88) 100%);"></div>
+          <div style="position:relative;display:flex;gap:6px;"><span style="height:24px;padding:0 10px;border-radius:999px;background:#FFF765;color:#0B0B0B;font-size:12px;font-weight:800;display:flex;align-items:center;">Honey</span><span style="height:24px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,0.2);font-size:12px;font-weight:700;display:flex;align-items:center;">KI</span></div>
+          <div style="position:relative;margin-top:8px;font-size:20px;font-weight:800;line-height:1.2;text-wrap:balance;">Amazon im Kaufrausch, Kurs vor Ausbruch</div>
+        </div>
+        <div style="margin-top:18px;display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:14px;align-items:flex-start;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.24s both;"><span class="material-symbols-outlined" style="width:38px;height:38px;flex:none;border-radius:50%;background:#FFF765;color:#0B0B0B;font-size:20px;display:flex;align-items:center;justify-content:center;">bolt</span><div><div style="font-size:15px;font-weight:800;">Warum jetzt</div><div style="font-size:13.5px;line-height:1.45;color:rgba(255,255,255,0.72);">Ein konkreter Anlass statt Bauchgefühl.</div></div></div>
+          <div style="display:flex;gap:14px;align-items:flex-start;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.32s both;"><span class="material-symbols-outlined" style="width:38px;height:38px;flex:none;border-radius:50%;background:#FFF765;color:#0B0B0B;font-size:20px;display:flex;align-items:center;justify-content:center;">shopping_bag</span><div><div style="font-size:15px;font-weight:800;">Was du tun kannst</div><div style="font-size:13.5px;line-height:1.45;color:rgba(255,255,255,0.72);">Passende Produkte mit WKN, direkt handelbar.</div></div></div>
+          <div style="display:flex;gap:14px;align-items:flex-start;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.4s both;"><span class="material-symbols-outlined" style="width:38px;height:38px;flex:none;border-radius:50%;background:#FFF765;color:#0B0B0B;font-size:20px;display:flex;align-items:center;justify-content:center;">balance</span><div><div style="font-size:15px;font-weight:800;">Chance und Risiko</div><div style="font-size:13.5px;line-height:1.45;color:rgba(255,255,255,0.72);">Auf einen Blick, ehrlich eingeordnet.</div></div></div>
+        </div>
+        <div style="height:20px;flex:none;"></div>
+        <button onClick="{{ obNext }}" style="margin-top:auto;flex:none;height:56px;border:0;border-radius:999px;background:#FFF765;color:#0B0B0B;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">Weiter<span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span></button>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ ob2 }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0s both;"><div style="font-size:13px;font-weight:800;color:#FFF765;letter-spacing:0.2px;">Begleitung</div><h2 style="margin:10px 0 0;font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-0.6px;text-wrap:balance;">Wir geben dir Tipps. Und <span style="color:#FFF765;text-decoration:underline;text-decoration-color:#FFF765;text-decoration-thickness:3px;text-underline-offset:6px;">begleiten</span> sie.</h2><p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:rgba(255,255,255,0.78);text-wrap:pretty;">Schalte die Begleitung ein und Monhey sagt dir, wann du handeln solltest: am Kursziel, vor dem Stop, bei wichtigen News.</p></div>
+        <button onClick="{{ obBegToggle }}" style="margin-top:20px;flex:none;border:0;background:#fff;color:#0B0B0B;border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;width:100%;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.12s both;">
+          <span style="width:42px;height:42px;flex:none;border-radius:12px;background:#262626;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;">a</span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;"><span style="font-size:15px;font-weight:800;">Amazon Aktie</span><span style="font-size:12.5px;color:#62665F;margin-top:2px;">Ziel 255 € · Stop 210 €</span></span>
+          <span style="font-size:13px;font-weight:700;">Begleiten</span>
+          <span style="width:46px;height:28px;border-radius:14px;background:{{ obBegTrack }};position:relative;flex:none;transition:background 200ms;"><span style="position:absolute;top:3px;left:{{ obBegKnob }};width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(11,11,11,0.25);transition:left 200ms cubic-bezier(0.2,0,0,1);"></span></span>
+        </button>
+        <sc-if value="{{ obBegOff }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:13.5px;color:#FFF765;font-weight:700;"><span class="material-symbols-outlined" style="font-size:20px;animation:mh-beebob 1.6s ease-in-out infinite;">touch_app</span>Probier’s aus: Schalter antippen</div>
+        </sc-if>
+        <sc-for list="{{ obNotifs }}" as="n" hint-placeholder-count="0">
+          <div style="margin-top:10px;flex:none;background:rgba(255,255,255,0.13);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:12px 14px;display:flex;gap:12px;animation:mh-rise .45s cubic-bezier(0.2,0,0,1) {{ n.delay }} both;">
+            <span style="width:34px;height:34px;flex:none;border-radius:10px;background:#FFF765;display:flex;align-items:center;justify-content:center;"><img src="assets/bee-v4/bee-glyph.svg" alt="" style="width:24px;height:24px;display:block;"></span>
+            <div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,0.65);"><span>Monhey · {{ n.kind }}</span><span>{{ n.when }}</span></div><div style="font-size:14px;font-weight:800;margin-top:2px;">{{ n.title }}</div><div style="font-size:13px;line-height:1.4;color:rgba(255,255,255,0.8);margin-top:1px;">{{ n.text }}</div></div>
+          </div>
+        </sc-for>
+        <div style="height:20px;flex:none;"></div>
+        <button onClick="{{ obNext }}" style="margin-top:auto;flex:none;height:56px;border:0;border-radius:999px;background:#FFF765;color:#0B0B0B;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">Weiter<span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span></button>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ ob3 }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0s both;"><div style="font-size:13px;font-weight:800;color:#FFF765;letter-spacing:0.2px;">AI Bee</div><h2 style="margin:10px 0 0;font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-0.6px;text-wrap:balance;">Frag die AI Bee. <span style="color:#FFF765;text-decoration:underline;text-decoration-color:#FFF765;text-decoration-thickness:3px;text-underline-offset:6px;">Zu allem.</span></h2><p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:rgba(255,255,255,0.78);text-wrap:pretty;">Sie erklärt dir jeden Begriff und übersetzt deine eigenen Ideen in passende Produkte.</p></div>
+        <div style="margin-top:18px;flex:none;background:rgba(255,255,255,0.08);border-radius:20px;padding:14px 16px;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.12s both;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:rgba(255,255,255,0.65);"><span class="material-symbols-outlined" style="font-size:16px;">touch_app</span>Begriffe erklären</div>
+          <div style="margin-top:8px;font-size:16px;line-height:1.5;">Setz einen <button onClick="{{ obTermTap }}" style="border:0;padding:0 3px;margin:0 -1px;font:inherit;font-weight:800;cursor:pointer;border-radius:4px;background:{{ obTermBg }};color:{{ obTermFg }};text-decoration:underline dotted 1.5px;text-underline-offset:3px;">Stop-Loss</button> knapp unter 210 €.</div>
+          <sc-if value="{{ obTermOn }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:10px;display:flex;gap:10px;align-items:flex-start;animation:mh-rise .35s cubic-bezier(0.2,0,0,1) both;"><span style="width:30px;height:30px;flex:none;border-radius:50%;background:#FFF765;display:flex;align-items:center;justify-content:center;"><img src="assets/bee-v4/bee-glyph.svg" alt="" style="width:22px;height:22px;display:block;"></span><div style="font-size:13.5px;line-height:1.45;color:rgba(255,255,255,0.88);"><b>Stop-Loss:</b> eine Order, die automatisch verkauft, wenn der Kurs unter eine Grenze fällt. So begrenzt du deinen Verlust.</div></div>
+          </sc-if>
+          <sc-if value="{{ obTermOff }}" hint-placeholder-val="{{ true }}"><div style="margin-top:6px;font-size:12.5px;color:#FFF765;font-weight:700;">Tipp auf das markierte Wort</div></sc-if>
+        </div>
+        <div style="margin-top:10px;flex:none;background:rgba(255,255,255,0.08);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.2s both;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:rgba(255,255,255,0.65);"><span class="material-symbols-outlined" style="font-size:16px;">lightbulb</span>Ideen übersetzen</div>
+          <div style="margin-top:10px;align-self:flex-end;max-width:86%;background:#fff;color:#0B0B0B;border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:14px;line-height:1.4;font-weight:600;">Ich glaube, Gold steigt, wenn die Zinsen fallen.</div>
+          <sc-if value="{{ obIdeaWait }}" hint-placeholder-val="{{ true }}"><div style="margin-top:10px;display:flex;gap:4px;padding:6px 2px;"><span style="width:6px;height:6px;border-radius:50%;background:#FFF765;animation:mh-blink 1s infinite;"></span><span style="width:6px;height:6px;border-radius:50%;background:#FFF765;animation:mh-blink 1s .15s infinite;"></span><span style="width:6px;height:6px;border-radius:50%;background:#FFF765;animation:mh-blink 1s .3s infinite;"></span></div></sc-if>
+          <sc-if value="{{ obIdeaShown }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:10px;font-size:13.5px;color:rgba(255,255,255,0.88);animation:mh-rise .35s cubic-bezier(0.2,0,0,1) both;">Dazu passen drei Produkte:</div>
+            <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
+              <span style="height:30px;padding:0 12px;border-radius:999px;background:#FFF765;color:#0B0B0B;font-size:12.5px;font-weight:800;display:flex;align-items:center;animation:mh-rise .35s cubic-bezier(0.2,0,0,1) .1s both;">Xetra-Gold · Risiko niedrig</span>
+              <span style="height:30px;padding:0 12px;border-radius:999px;background:#FFF765;color:#0B0B0B;font-size:12.5px;font-weight:800;display:flex;align-items:center;animation:mh-rise .35s cubic-bezier(0.2,0,0,1) .2s both;">Goldminen-ETF</span>
+              <span style="height:30px;padding:0 12px;border-radius:999px;background:#FFF765;color:#0B0B0B;font-size:12.5px;font-weight:800;display:flex;align-items:center;animation:mh-rise .35s cubic-bezier(0.2,0,0,1) .3s both;">Turbo Long Gold · Hebel 5</span>
+            </div>
+          </sc-if>
+        </div>
+        <div style="height:20px;flex:none;"></div>
+        <button onClick="{{ obNext }}" style="margin-top:auto;flex:none;height:56px;border:0;border-radius:999px;background:#FFF765;color:#0B0B0B;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">Jetzt dein Profil<span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span></button>
+      </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ obProfile }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Onboarding Profil" style="position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;color:#0B0B0B;background:url(assets/hex-yellow-fade.svg) top right / 402px 760px no-repeat, #F2F2EF;">
+    <div data-mh="statusbar" style="height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;color:#0B0B0B;"><span style="font-size:14px;font-weight:700;">9:41</span><div style="display:flex;gap:6px;align-items:center;"><span class="material-symbols-outlined" style="font-size:18px;">signal_cellular_alt</span><span class="material-symbols-outlined" style="font-size:18px;">wifi</span><span class="material-symbols-outlined" style="font-size:20px;">battery_full</span></div></div>
+    <div style="height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 20px;">
+      <button onClick="{{ obBack }}" aria-label="Zurück" style="width:40px;height:40px;flex:none;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;"><span class="material-symbols-outlined" style="font-size:22px;">arrow_back</span></button>
+      <div style="flex:1;height:6px;border-radius:3px;background:#DCDCD7;overflow:hidden;"><div style="height:100%;width:{{ obProg }};background:#262626;border-radius:3px;transition:width .45s cubic-bezier(0.2,0,0,1);"></div></div>
+      <button onClick="{{ obSkip }}" style="border:0;background:transparent;height:40px;padding:0 4px;font-size:14px;font-weight:700;color:#62665F;cursor:pointer;">Überspringen</button>
+    </div>
+    <div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:12px 24px 44px;display:flex;flex-direction:column;">
+
+      <sc-if value="{{ ob4 }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0s both;"><div style="font-size:13px;font-weight:800;color:#62665F;letter-spacing:0.2px;">Dein Profil · 1 von 4</div><h2 style="margin:10px 0 0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-0.6px;text-wrap:balance;">Wie gut kennst du dich an der Börse aus?</h2><p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:#3B3F39;text-wrap:pretty;">Danach richten wir aus, wie viel wir dir erklären. Du kannst das jederzeit ändern.</p></div>
+        <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px;">
+          <sc-for list="{{ obLevelOpts }}" as="o" hint-placeholder-count="3">
+            <button onClick="{{ o.pick }}" style="border:2px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};border-radius:20px;padding:10px 16px 10px 8px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;transition:background .2s,color .2s;animation:mh-rise .45s cubic-bezier(0.2,0,0,1) {{ o.delay }} both;">
+              <span style="width:60px;height:60px;flex:none;display:block;background:url({{ o.img }}) center / contain no-repeat;"></span>
+              <span style="flex:1;min-width:0;display:flex;flex-direction:column;"><span style="font-size:16px;font-weight:800;">{{ o.label }}</span><span style="font-size:13px;line-height:1.4;margin-top:2px;opacity:0.75;">{{ o.sub }}</span></span>
+              <span class="material-symbols-outlined" style="font-size:22px;opacity:{{ o.chk }};">check_circle</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ ob5 }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0s both;"><div style="font-size:13px;font-weight:800;color:#62665F;letter-spacing:0.2px;">Kurzer Check · 2 von 4</div><h2 style="margin:10px 0 0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-0.6px;text-wrap:balance;">Der DAX steigt um 2 %. Was macht ein <span style="background:linear-gradient(transparent 58%, #FFF765 58%, #FFF765 92%, transparent 92%);">Turbo mit Hebel 5</span>?</h2><p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:#3B3F39;text-wrap:pretty;">Kein Test. Nur ein Gefühl dafür, wie Monhey dir Dinge erklärt.</p></div>
+        <div style="margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.1s both;">
+          <sc-for list="{{ obQuizOpts }}" as="o" hint-placeholder-count="3">
+            <button onClick="{{ o.pick }}" style="height:76px;border:2px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};border-radius:20px;font-size:22px;font-weight:800;letter-spacing:-0.4px;cursor:pointer;transition:background .2s,color .2s;">{{ o.label }}</button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ obQuizDone }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:16px;background:#FFF765;border-radius:24px;padding:18px;animation:mh-rise .45s cubic-bezier(0.2,0,0,1) both;">
+            <div style="display:flex;align-items:center;gap:10px;"><span style="width:46px;height:46px;margin:-6px 0 -6px -6px;display:block;flex:none;background:url({{ obQuizBee }}) center / contain no-repeat;"></span><span style="font-size:18px;font-weight:800;">{{ obQuizTitle }}</span></div>
+            <div style="margin-top:8px;font-size:14.5px;line-height:1.5;">Mit Hebel 5 bewegt sich der Turbo etwa fünfmal so stark wie der DAX, also rund <b>+10 %</b>. Das gilt auch nach unten.</div>
+            <div style="margin-top:14px;display:grid;grid-template-columns:64px minmax(0,1fr) 48px;gap:8px 10px;align-items:center;font-size:13px;font-weight:700;">
+              <span>DAX</span><span style="height:10px;border-radius:5px;background:rgba(11,11,11,0.12);overflow:hidden;"><span style="display:block;height:100%;width:20%;background:#262626;border-radius:5px;"></span></span><span style="text-align:right;">+2 %</span>
+              <span>Turbo</span><span style="height:10px;border-radius:5px;background:rgba(11,11,11,0.12);overflow:hidden;"><span style="display:block;height:100%;width:100%;background:#262626;border-radius:5px;animation:mh-grow .9s cubic-bezier(0.2,0,0,1) .2s both;transform-origin:left;"></span></span><span style="text-align:right;">+10 %</span>
+              <span>Turbo</span><span style="height:10px;border-radius:5px;background:rgba(11,11,11,0.12);overflow:hidden;"><span style="display:block;height:100%;width:100%;background:#D63A2F;border-radius:5px;animation:mh-grow .9s cubic-bezier(0.2,0,0,1) .5s both;transform-origin:left;"></span></span><span style="text-align:right;color:#B3261E;">−10 %</span>
+            </div>
+            <div style="margin-top:6px;font-size:12px;color:#3B3F39;">Unterste Zeile: Der DAX fällt um 2 %.</div>
+          </div>
+          <div style="height:20px;flex:none;"></div>
+          <button onClick="{{ obNext }}" style="flex:none;height:56px;border:0;border-radius:999px;background:#262626;color:#fff;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;">Weiter<span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span></button>
+        </sc-if>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ ob6 }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0s both;"><div style="font-size:13px;font-weight:800;color:#62665F;letter-spacing:0.2px;">Risiko · 3 von 4</div></div>
+        <div style="margin-top:12px;background:#262626;color:#fff;border-radius:24px;padding:18px;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.06s both;">
+          <div style="font-size:14.5px;line-height:1.45;color:rgba(255,255,255,0.8);">Stell dir vor: Du investierst 1.000 €. Eine Woche später ist dein Depot noch so viel wert:</div>
+          <div style="margin-top:10px;display:flex;align-items:baseline;gap:10px;"><span style="font-size:40px;font-weight:800;letter-spacing:-1px;">850 €</span><span style="height:26px;padding:0 10px;border-radius:999px;background:#D63A2F;font-size:13px;font-weight:800;display:flex;align-items:center;align-self:center;">−15 %</span></div>
+        </div>
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.12s both;"><h2 style="margin:10px 0 0;font-size:26px;line-height:1.12;font-weight:800;letter-spacing:-0.6px;text-wrap:balance;">Was tust du?</h2></div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;">
+          <sc-for list="{{ obRiskOpts }}" as="o" hint-placeholder-count="3">
+            <button onClick="{{ o.pick }}" style="border:2px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;font-size:15px;font-weight:700;transition:background .2s,color .2s;animation:mh-rise .45s cubic-bezier(0.2,0,0,1) {{ o.delay }} both;"><span class="material-symbols-outlined" style="font-size:22px;">{{ o.icon }}</span><span style="flex:1;">{{ o.label }}</span></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ obRiskDone }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;background:#FFF765;border-radius:24px;padding:18px;animation:mh-rise .45s cubic-bezier(0.2,0,0,1) both;">
+            <div style="font-size:18px;font-weight:800;">{{ obRiskTitle }}</div>
+            <div style="margin-top:6px;font-size:14.5px;line-height:1.5;">Gut zu wissen: Nach −15 % brauchst du <b>+18 %</b>, um wieder bei 1.000 € zu sein. Verluste wiegen schwerer als Gewinne. Deshalb hat bei Monhey jeder Honey einen Stop.</div>
+          </div>
+          <div style="height:20px;flex:none;"></div>
+          <button onClick="{{ obNext }}" style="flex:none;height:56px;border:0;border-radius:999px;background:#262626;color:#fff;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;">Weiter<span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span></button>
+        </sc-if>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ ob7 }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0s both;"><div style="font-size:13px;font-weight:800;color:#62665F;letter-spacing:0.2px;">Ziele · 4 von 4</div><h2 style="margin:10px 0 0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-0.6px;text-wrap:balance;">Was willst du mit Monhey erreichen?</h2></div>
+        <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px;">
+          <sc-for list="{{ obGoalOpts }}" as="o" hint-placeholder-count="3">
+            <button onClick="{{ o.pick }}" style="border:2px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;font-size:15px;font-weight:700;transition:background .2s,color .2s;animation:mh-rise .45s cubic-bezier(0.2,0,0,1) {{ o.delay }} both;"><span class="material-symbols-outlined" style="font-size:22px;">{{ o.icon }}</span><span style="flex:1;">{{ o.label }}</span></button>
+          </sc-for>
+        </div>
+        <div style="margin-top:26px;font-size:18px;font-weight:800;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.3s both;">Was interessiert dich?</div>
+        <div style="margin-top:2px;font-size:13px;color:#62665F;">Optional, mehrere möglich</div>
+        <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.36s both;">
+          <sc-for list="{{ obChips }}" as="c" hint-placeholder-count="7">
+            <button onClick="{{ c.toggle }}" style="height:40px;padding:0 16px;border-radius:999px;border:1.5px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .2s,color .2s;">{{ c.label }}</button>
+          </sc-for>
+        </div>
+        <div style="height:24px;flex:none;"></div>
+        <button onClick="{{ obNext }}" style="flex:none;height:56px;border:0;border-radius:999px;background:#262626;color:#fff;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;opacity:{{ obGoalOp }};">Mein Ergebnis zeigen<span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span></button>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ ob8 }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0s both;"><div style="font-size:13px;font-weight:800;color:#62665F;letter-spacing:0.2px;">Dein Ergebnis</div></div>
+        <div style="margin-top:12px;position:relative;overflow:hidden;background:url(assets/hex-pattern.svg) center / 600px 900px no-repeat, #262626;color:#fff;border-radius:28px;padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;animation:mh-rise .6s cubic-bezier(0.2,0,0,1) .05s both;">
+          <div style="width:118px;height:118px;border-radius:50%;background:#FFF765;display:flex;align-items:center;justify-content:center;"><span style="width:104px;height:104px;display:block;background:url({{ obType.img }}) center / contain no-repeat;animation:mh-beebob 2.4s ease-in-out infinite;"></span></div>
+          <div style="margin-top:12px;font-size:13px;font-weight:700;color:rgba(255,255,255,0.7);">Dein Börsen-Typ</div>
+          <div style="margin-top:2px;font-size:32px;font-weight:800;letter-spacing:-0.8px;color:#FFF765;">{{ obType.name }}</div>
+          <div style="margin-top:8px;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,0.85);text-wrap:pretty;">{{ obType.text }}</div>
+          <div style="margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">
+            <sc-for list="{{ obSummary }}" as="t" hint-placeholder-count="3"><span style="height:26px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,0.14);font-size:12px;font-weight:700;display:flex;align-items:center;">{{ t }}</span></sc-for>
+          </div>
+        </div>
+        <div style="margin-top:22px;font-size:18px;font-weight:800;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.2s both;">So stellt sich Monhey auf dich ein</div>
+        <div style="margin-top:10px;background:#fff;border-radius:20px;padding:4px 16px;display:flex;flex-direction:column;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.26s both;">
+          <sc-for list="{{ obMeans }}" as="m" hint-placeholder-count="3">
+            <div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:{{ m.border }};"><span class="material-symbols-outlined" style="width:36px;height:36px;flex:none;border-radius:50%;background:#FFF765;font-size:19px;display:flex;align-items:center;justify-content:center;">{{ m.icon }}</span><div><div style="font-size:14.5px;font-weight:800;">{{ m.title }}</div><div style="font-size:13px;line-height:1.45;color:#62665F;margin-top:1px;">{{ m.text }}</div></div></div>
+          </sc-for>
+        </div>
+        <div style="margin-top:22px;font-size:18px;font-weight:800;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.32s both;">Deine ersten Honeys</div>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.38s both;">
+          <sc-for list="{{ obFirst }}" as="h" hint-placeholder-count="2">
+            <button onClick="{{ h.open }}" style="border:0;background:#fff;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;"><span class="material-symbols-outlined" style="width:42px;height:42px;flex:none;border-radius:12px;background:#262626;color:#FFF765;font-size:21px;display:flex;align-items:center;justify-content:center;">{{ h.icon }}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;"><span style="font-size:14.5px;font-weight:800;line-height:1.3;">{{ h.title }}</span><span style="font-size:12.5px;color:#62665F;margin-top:2px;">{{ h.meta }}</span></span><span class="material-symbols-outlined" style="font-size:20px;color:#62665F;">chevron_right</span></button>
+          </sc-for>
+        </div>
+        <div style="height:24px;flex:none;"></div>
+        <button onClick="{{ obNext }}" style="flex:none;height:56px;border:0;border-radius:999px;background:#262626;color:#fff;font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;">Weiter<span class="material-symbols-outlined" style="font-size:20px;">arrow_forward</span></button>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ ob9 }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0s both;"><div style="width:190px;height:190px;border-radius:50%;background:#FFF765;display:flex;align-items:center;justify-content:center;"><img src="assets/bee-v4/bee-happy-color.svg" alt="" style="width:160px;height:160px;display:block;animation:mh-beebob 2.4s ease-in-out infinite;"></div></div>
+        <div style="animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.1s both;"><h2 style="margin:10px 0 0;font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-0.6px;text-wrap:balance;">Leg dein Konto an, damit nichts verloren geht.</h2><p style="margin:10px 0 0;font-size:15px;line-height:1.5;color:#3B3F39;text-wrap:pretty;">Monhey merkt sich dein Profil, deine Honeys und deine Begleitungen. Dauert 20 Sekunden.</p></div>
+        <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px;animation:mh-rise .5s cubic-bezier(0.2,0,0,1) 0.2s both;">
+          <button onClick="{{ obRegister }}" style="height:54px;border:0;border-radius:999px;background:#0B0B0B;color:#fff;font-size:15.5px;font-weight:800;cursor:pointer;">Mit Apple fortfahren</button>
+          <button onClick="{{ obRegister }}" style="height:54px;border:0;border-radius:999px;background:#fff;color:#0B0B0B;font-size:15.5px;font-weight:800;cursor:pointer;">Mit Google fortfahren</button>
+          <button onClick="{{ obRegister }}" style="height:54px;border:1.5px solid #0B0B0B;border-radius:999px;background:transparent;color:#0B0B0B;font-size:15.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;"><span class="material-symbols-outlined" style="font-size:20px;">mail</span>Mit E-Mail registrieren</button>
+          <button onClick="{{ obLater }}" style="height:44px;border:0;background:transparent;color:#3B3F39;font-size:14.5px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:4px;">Erst mal umschauen</button>
+        </div>
+      </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
   <div data-mh="homebar" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#262626;z-index:70;"></div>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;branding&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Aktuell&quot;,&quot;Handmade v4&quot;],&quot;default&quot;:&quot;Handmade v4&quot;,&quot;tsType&quot;:&quot;'Aktuell' | 'Handmade v4'&quot;,&quot;section&quot;:&quot;Branding&quot;},&quot;radien&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Standard&quot;,&quot;12 px&quot;],&quot;default&quot;:&quot;Standard&quot;,&quot;tsType&quot;:&quot;'Standard' | '12 px'&quot;},&quot;headerbild&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Verlauf dunkel&quot;,&quot;Waben-Auflösung&quot;],&quot;default&quot;:&quot;Waben-Auflösung&quot;,&quot;tsType&quot;:&quot;'Verlauf dunkel' | 'Waben-Auflösung'&quot;},&quot;kiBereich&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Fragen &amp; Suche&quot;,&quot;Markt-Idee&quot;],&quot;default&quot;:&quot;Markt-Idee&quot;,&quot;tsType&quot;:&quot;'Fragen &amp; Suche' | 'Markt-Idee'&quot;,&quot;section&quot;:&quot;Monhey KI&quot;},&quot;paywall&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Aus&quot;,&quot;An&quot;],&quot;default&quot;:&quot;Aus&quot;,&quot;tsType&quot;:&quot;'Aus' | 'An'&quot;,&quot;section&quot;:&quot;Paywall&quot;},&quot;navigation&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Klassisch&quot;,&quot;Assistent abgesetzt&quot;],&quot;default&quot;:&quot;Assistent abgesetzt&quot;,&quot;tsType&quot;:&quot;'Klassisch' | 'Assistent abgesetzt'&quot;,&quot;section&quot;:&quot;Navigation&quot;},&quot;erklaeren&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Aus&quot;,&quot;An&quot;],&quot;default&quot;:&quot;An&quot;,&quot;tsType&quot;:&quot;'Aus' | 'An'&quot;,&quot;section&quot;:&quot;Tippen zum Erklären&quot;},&quot;honeyKarten&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Dunkel&quot;,&quot;Hell&quot;,&quot;Vollbild&quot;],&quot;default&quot;:&quot;Vollbild&quot;,&quot;tsType&quot;:&quot;'Dunkel' | 'Hell' | 'Vollbild'&quot;,&quot;section&quot;:&quot;Honey-Karten&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;branding&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Aktuell&quot;,&quot;Handmade v4&quot;],&quot;default&quot;:&quot;Handmade v4&quot;,&quot;tsType&quot;:&quot;'Aktuell' | 'Handmade v4'&quot;,&quot;section&quot;:&quot;Branding&quot;},&quot;radien&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Standard&quot;,&quot;12 px&quot;],&quot;default&quot;:&quot;Standard&quot;,&quot;tsType&quot;:&quot;'Standard' | '12 px'&quot;},&quot;headerbild&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Verlauf dunkel&quot;,&quot;Waben-Auflösung&quot;],&quot;default&quot;:&quot;Waben-Auflösung&quot;,&quot;tsType&quot;:&quot;'Verlauf dunkel' | 'Waben-Auflösung'&quot;},&quot;kiBereich&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Fragen &amp; Suche&quot;,&quot;Markt-Idee&quot;],&quot;default&quot;:&quot;Markt-Idee&quot;,&quot;tsType&quot;:&quot;'Fragen &amp; Suche' | 'Markt-Idee'&quot;,&quot;section&quot;:&quot;Monhey KI&quot;},&quot;paywall&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Aus&quot;,&quot;An&quot;],&quot;default&quot;:&quot;Aus&quot;,&quot;tsType&quot;:&quot;'Aus' | 'An'&quot;,&quot;section&quot;:&quot;Paywall&quot;},&quot;navigation&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Klassisch&quot;,&quot;Assistent abgesetzt&quot;],&quot;default&quot;:&quot;Assistent abgesetzt&quot;,&quot;tsType&quot;:&quot;'Klassisch' | 'Assistent abgesetzt'&quot;,&quot;section&quot;:&quot;Navigation&quot;},&quot;erklaeren&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Aus&quot;,&quot;An&quot;],&quot;default&quot;:&quot;An&quot;,&quot;tsType&quot;:&quot;'Aus' | 'An'&quot;,&quot;section&quot;:&quot;Tippen zum Erklären&quot;},&quot;honeyKarten&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Dunkel&quot;,&quot;Hell&quot;,&quot;Vollbild&quot;],&quot;default&quot;:&quot;Vollbild&quot;,&quot;tsType&quot;:&quot;'Dunkel' | 'Hell' | 'Vollbild'&quot;,&quot;section&quot;:&quot;Honey-Karten&quot;},&quot;onboarding&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Immer&quot;,&quot;Einmal&quot;,&quot;Aus&quot;],&quot;default&quot;:&quot;Immer&quot;,&quot;tsType&quot;:&quot;'Immer' | 'Einmal' | 'Aus'&quot;,&quot;section&quot;:&quot;Onboarding&quot;}}">
 const PERF = { dax:{ pcts:{ '1W':-1, '1M':2, '3M':6, '1J':19 }, seed:13 }, nvidia:{ pcts:{ '1W':3, '1M':9, '3M':18, '1J':31 }, seed:7 }, siemens:{ pcts:{ '1W':-1, '1M':3, '3M':5, '1J':8 }, seed:3 }, gold:{ pcts:{ '1W':1, '1M':-2, '3M':1, '1J':3 }, seed:11 } };
 const DASH_PRODUCTS = [{ id:'turbo-dax', name:'Turbo Long DAX · Hebel 5', by:'Monhey', pcts:{ '1W':-4, '1M':-9, '3M':6, '1J':-6 }, seed:5, honey:'dax' }];
 const QUOTES = { nvidia:{ name:'NVIDIA Aktie', exch:'NDQ', wkn:'918422', kurs:182.64, abs:4.12, cur:'$', time:'22:00:00' },
@@ -2403,7 +2658,8 @@ class Component extends DCLogic {
       else if (this.state.explainKey) { CSS.highlights.delete('mh-term-on'); this.setState({ explainKey:null }); } };
     document.addEventListener('click', this._termTap, true); this._termScan();
   }
-  componentDidUpdate() { this._termScan && this._termScan(); }
+  componentDidUpdate(pp) { this._termScan && this._termScan();
+    if (pp && pp.onboarding !== this.props.onboarding) { try { localStorage.removeItem('mh-ob5'); localStorage.removeItem('mh-ob5-done'); } catch(e) {} this._obI = null; this.setState(this.obStart()); } }
   beeStop() { if (!this._beeOn) return; this._beeOn = false; this._beeRaf && this._beeRaf(); clearInterval(this._beeIdle); document.removeEventListener('pointermove', this._beeMove); document.removeEventListener('input', this._beeType, true); document.removeEventListener('pointerdown', this._beeDown, true); }
   componentWillUnmount() { cancelAnimationFrame(this._mRaf); this.beeStop(); this._termTap && document.removeEventListener('click', this._termTap, true); }
   productDetail(s) {
@@ -2616,7 +2872,71 @@ class Component extends DCLogic {
     });
   }
 
-  renderVals() { const r = this.renderVals0(); if (!this.flAssist) return r;
+  obCur() { if (this.state.ob !== undefined) return { ob:this.state.ob, obA:this.state.obA || {} }; return this._obI || (this._obI = this.obStart()); }
+  obStart() { const m = this.props.onboarding ?? 'Immer'; if (m === 'Aus') return { ob:-1, obA:{} };
+    let done = null, sv = null; try { done = localStorage.getItem('mh-ob5-done'); sv = JSON.parse(localStorage.getItem('mh-ob5') || 'null'); } catch(e) {}
+    if (m === 'Einmal' && done) return { ob:-1, obA:{} }; return sv ? { ob:sv.step, obA:sv.a || {} } : { ob:0, obA:{} }; }
+  obSet(step, patch) { const c = this.obCur(), a = { ...c.obA, ...(patch || {}) }; this.setState({ ob:step, obA:a, obIdea:false, obTerm: step === 3 ? this.state.obTerm : false });
+    try { localStorage.setItem('mh-ob5', JSON.stringify({ step, a })); } catch(e) {} }
+  obFinish(then) { clearTimeout(this._obAuto); this.setState({ ob:-1 }); try { localStorage.removeItem('mh-ob5'); localStorage.setItem('mh-ob5-done', '1'); } catch(e) {} then && setTimeout(then, 60); }
+  obVals() {
+    const { ob, obA:a } = this.obCur(), s = this.state, stop = e => e && e.stopPropagation && e.stopPropagation();
+    const next = () => { if (ob === 7 && !a.goal) return; if (ob === 5 && !a.quiz) return; if (ob === 6 && !a.risk) return; ob >= 9 ? this.obFinish() : this.obSet(ob + 1); };
+    const back = () => { if (ob > 0) this.obSet(ob - 1); };
+    if (ob === 3 && !s.obIdea && !this._obIT) this._obIT = setTimeout(() => { this._obIT = null; if (this.obCur().ob === 3) this.setState({ obIdea:true }); }, 1300);
+    const v = { obOpen: ob >= 0, obStory: ob >= 0 && ob <= 3, obProfile: ob >= 4 };
+    for (let i = 0; i <= 9; i++) v['ob' + i] = ob === i;
+    const sel = on => on ? { bg:'#262626', fg:'#FFFFFF', bd:'#262626', chk:1 } : { bg:'#FFFFFF', fg:'#0B0B0B', bd:'#FFFFFF', chk:0 };
+    const pickThen = (k, val, adv) => () => { this.obSet(ob, { [k]:val }); if (adv) { clearTimeout(this._obAuto); this._obAuto = setTimeout(() => this.obSet(ob + 1, { [k]:val }), 420); } };
+    const LV = [['neu','Neu dabei','Aktien, ETFs, Hebel: Ich fange gerade erst an.','bee-hmm-color.svg'],['basics','Ich kenne die Basics','Aktien oder ETFs habe ich schon gekauft.','bee-happy-color.svg'],['pro','Ich trade regelmäßig','Hebelprodukte und Charts sind mir vertraut.','bee-cool-color.svg']];
+    const RK = [['sell','Verkaufen, bevor es schlimmer wird','logout'],['hold','Ruhig bleiben und abwarten','hourglass_empty'],['buy','Nachkaufen, jetzt ist es günstiger','add_shopping_cart']];
+    const GL = [['learn','Erst mal verstehen, wie Börse funktioniert','school'],['build','Langfristig Vermögen aufbauen','savings'],['trade','Aktiv traden und Chancen nutzen','trending_up']];
+    const INT = ['KI & Tech','Gold','DAX','Energie','Autos','Pharma','Krypto'], ints = a.ints || [];
+    const TYPES = { sell:{ name:'Wächterin', img:'assets/bee-v4/bee-skeptisch-color.svg', risk:'niedrig', text:'Du schützt lieber, was du hast. Das ist klug, denn Verluste aufzuholen ist schwerer, als sie zu vermeiden. Achte nur darauf, nicht zu früh auszusteigen.' },
+      hold:{ name:'Sammlerin', img:'assets/bee-v4/bee-focus-color.svg', risk:'mittel', text:'Du bleibst ruhig, wenn es schwankt, und gibst deinen Ideen Zeit. Damit vermeidest du den häufigsten Fehler an der Börse: im Tief zu verkaufen.' },
+      buy:{ name:'Kundschafterin', img:'assets/bee-v4/bee-bull-color.svg', risk:'höher', text:'Du siehst Chancen, wo andere nervös werden. Das kann sich lohnen, braucht aber klare Grenzen. Dafür gibt es bei Monhey zu jedem Honey einen Stop.' } };
+    const rk = a.risk || 'hold', T = TYPES[rk], lv = a.level || 'basics';
+    const means = [
+      { icon:'school', title:{ neu:'Ausführliche Erklärungen', basics:'Erklärungen, wo es zählt', pro:'Kompakt und auf den Punkt' }[lv], text:{ neu:'Wir markieren Fachbegriffe und erklären jeden Schritt.', basics:'Wir markieren nur Begriffe, die über die Basics hinausgehen.', pro:'Weniger Erklärung, mehr Charts und Kennzahlen.' }[lv] },
+      { icon:'tune', title:'Honeys mit Risiko ' + T.risk, text:{ sell:'Hebelprodukte zeigen wir dir erst, wenn du sie selbst freischaltest.', hold:'Aktien, ETFs und Rohstoffe. Hebelprodukte nur mit Erklärung.', buy:'Auch Hebelprodukte, immer mit Stop und Begleitung.' }[rk] },
+      { icon:'notifications_active', title:'Begleitung', text:{ sell:'Enger Stop. Wir melden uns früh, wenn es kritisch wird.', hold:'Wir melden uns am Kursziel, vor dem Stop und bei wichtigen News.', buy:'Wir melden uns bei starken Bewegungen, damit du Gewinne sicherst.' }[rk] } ].map((m, i, l) => ({ ...m, border: i === l.length - 1 ? '0' : '1px solid #ECECE8' }));
+    const MAP = { 'KI & Tech':['siemens','nvidia'], 'Gold':['gold'], 'DAX':['dax'] };
+    let ids = [...new Set(ints.flatMap(x => MAP[x] || []))]; if (rk === 'sell') ids.sort((x, y) => (x === 'gold' ? -1 : 0) - (y === 'gold' ? -1 : 0));
+    ['dax','gold','siemens'].forEach(x => { if (!ids.includes(x)) ids.push(x); });
+    const ICO = { KI:'memory', AKTIEN:'show_chart', ROHSTOFFE:'diamond', INDIZES:'monitoring' };
+    const first = ids.slice(0, 2).map(id => { const h = ALL_HONEYS.find(x => x.id === id); return h && { title:h.title, icon:ICO[h.tag] || 'hive', meta:'Risiko ' + h.riskTxt + ' · ' + h.author, open:() => this.obFinish(() => this.openHoney(id)) }; }).filter(Boolean);
+    return { ...v,
+      obBars:[0,1,2,3].map(i => ({ fill: i <= ob ? '100%' : '0%' })),
+      obNext: e => { stop(e); next(); }, obBack: e => { stop(e); back(); },
+      obSkip: e => { stop(e); this.obFinish(() => this.showToast('Onboarding übersprungen')); },
+      obPD: e => { this._obX = e.clientX; this._obSw = false; },
+      obPU: e => { if (this._obX == null) return; const dx = e.clientX - this._obX; this._obX = null; if (Math.abs(dx) > 45) { this._obSw = true; dx < 0 ? next() : back(); } },
+      obTap: e => { if (this._obSw) { this._obSw = false; return; } const r = e.currentTarget.getBoundingClientRect(); (e.clientX - r.left) < r.width * 0.3 ? back() : next(); },
+      obBegOff:!s.obBeg, obBegTrack: s.obBeg ? '#262626' : '#DCDCD7', obBegKnob: s.obBeg ? '21px' : '3px',
+      obBegToggle: e => { stop(e); this.setState({ obBeg:!s.obBeg }); },
+      obNotifs: s.obBeg ? [{ kind:'Kursziel', when:'jetzt', title:'Kursziel fast erreicht', text:'Amazon steht bei 252 €. Jetzt Teilgewinn sichern?', delay:'.15s' },
+        { kind:'Stop', when:'vor 3 Tg.', title:'Achtung, Stop in Reichweite', text:'Noch 2 % bis 210 €. Prüf, ob du aussteigen willst.', delay:'.6s' },
+        { kind:'Update', when:'vor 6 Tg.', title:'Neue Zahlen, Einschätzung bleibt', text:'Unser Rat: halten. Das Kursziel bleibt bei 255 €.', delay:'1.05s' }] : [],
+      obTermOn:!!s.obTerm, obTermOff:!s.obTerm, obTermBg: s.obTerm ? '#FFF765' : 'transparent', obTermFg: s.obTerm ? '#0B0B0B' : '#FFFFFF',
+      obTermTap: e => { stop(e); this.setState({ obTerm:!s.obTerm }); },
+      obIdeaShown:!!s.obIdea, obIdeaWait:!s.obIdea,
+      obProg: ({ 4:'25%', 5:'50%', 6:'75%', 7:'100%' })[ob] || '100%',
+      obLevelOpts: LV.map(([k, l, sub, img], i) => ({ label:l, sub, img:'assets/bee-v4/' + img, delay:(0.1 + i * 0.07) + 's', ...sel(a.level === k), pick:pickThen('level', k, true) })),
+      obQuizOpts: ['+2 %','+10 %','+25 %'].map(l => { const c = l === '+10 %', p = a.quiz === l, d = !!a.quiz;
+        const st = !d ? sel(false) : p && c ? sel(true) : p ? { bg:'#FFFFFF', fg:'#B3261E', bd:'#D63A2F' } : c ? { bg:'#FFF765', fg:'#0B0B0B', bd:'#FFF765' } : { bg:'#FFFFFF', fg:'#9A9D97', bd:'#FFFFFF' };
+        return { label:l, ...st, pick:() => { if (!a.quiz) this.obSet(ob, { quiz:l }); } }; }),
+      obQuizDone:!!a.quiz, obQuizTitle: a.quiz === '+10 %' ? 'Richtig, rund +10 %.' : 'Knapp daneben. Es sind rund +10 %.', obQuizBee:'assets/bee-v4/' + (a.quiz === '+10 %' ? 'bee-wow-color.svg' : 'bee-hmm-color.svg'),
+      obRiskOpts: RK.map(([k, l, icon], i) => ({ label:l, icon, delay:(0.16 + i * 0.07) + 's', ...sel(a.risk === k), pick:() => this.obSet(ob, { risk:k }) })),
+      obRiskDone:!!a.risk, obRiskTitle:{ sell:'Verständlich.', hold:'Gute Nerven.', buy:'Mutig.' }[a.risk] || '',
+      obGoalOpts: GL.map(([k, l, icon], i) => ({ label:l, icon, delay:(0.08 + i * 0.07) + 's', ...sel(a.goal === k), pick:() => this.obSet(ob, { goal:k }) })),
+      obChips: INT.map(l => { const on = ints.includes(l); return { label:l, bg: on ? '#FFF765' : '#FFFFFF', fg:'#0B0B0B', bd: on ? '#0B0B0B' : '#FFFFFF', toggle:() => this.obSet(ob, { ints: on ? ints.filter(x => x !== l) : [...ints, l] }) }; }),
+      obGoalOp: a.goal ? 1 : 0.35,
+      obType:T, obMeans:means, obFirst:first,
+      obSummary:[{ neu:'Neu dabei', basics:'Kennt die Basics', pro:'Erfahren' }[lv], 'Risiko ' + T.risk, ({ learn:'Verstehen', build:'Vermögen aufbauen', trade:'Aktiv traden' })[a.goal] || 'Verstehen'],
+      obRegister: () => this.obFinish(() => this.showToast('Konto angelegt · willkommen bei Monhey')),
+      obLater: () => this.obFinish(() => this.showToast('Willkommen bei Monhey')) };
+  }
+  renderVals() { const r = { ...this.renderVals0(), ...this.obVals() }; if (!this.flAssist) return r;
     const inv = (html, eyes) => { let x = (eyes ? html.replace(/#FFF765/gi, '\u0002') : html).replace(/#0B0B0B/gi, '\u0001').replace(/#FFFFFF\b|#fff\b/gi, '#2B2B2B').replace(/\u0001/g, '#FFFFFF').replace(/currentColor/g, '#FFFFFF').replace(/\u0002/g, '#0B0B0B');
       const ids = [...new Set([...x.matchAll(/id="([^"]+)"/g)].map(m => m[1]))]; ids.forEach(id => { x = x.split('"' + id + '"').join('"' + id + '-w"').split('#' + id).join('#' + id + '-w'); }); return x; };
     const W = (el, eyes) => { if (!el || !el.props) return el; const d = el.props.dangerouslySetInnerHTML; if (!d || !d.__html) return React.isValidElement(el) ? React.cloneElement(el, { style:{ ...(el.props.style || {}), color:'#FFFFFF' } }) : el; this._invC = this._invC || {}; const ck = (eyes ? 'e' : '') + d.__html; const c = this._invC[ck] || (this._invC[ck] = inv(d.__html, eyes)); return React.cloneElement(el, { key:(el.key || 'k') + '-w', dangerouslySetInnerHTML:{ __html:c } }); };
